@@ -57,71 +57,40 @@
       </section>
 
       <section id="results" class="results hidden">
-        <article class="panel featured-panel">
-          <div class="featured-head">
-            <p class="eyebrow">Featured Creator</p>
-            <span id="featuredRank" class="rank-chip">#1</span>
-          </div>
-
-          <div class="featured-main">
-            <img id="featuredThumb" alt="Creator avatar" />
+        <article class="panel top-match">
+          <h2>Top Match</h2>
+          <div class="top-match-grid">
+            <img id="topThumb" alt="Top creator thumbnail" />
             <div>
-              <h2 id="featuredName">-</h2>
-              <p id="featuredSummary" class="featured-summary">-</p>
-              <a id="featuredLink" href="#" target="_blank" rel="noopener noreferrer">Open YouTube Channel</a>
-            </div>
-          </div>
-
-          <div class="score-hero">
-            <div class="score-ring-wrap">
-              <div id="featuredScoreRing" class="score-ring"><span id="featuredScore">0</span></div>
-              <p>Overall Score</p>
-            </div>
-            <div class="metric-cards">
-              <div class="metric-card">
-                <p>Audience Match</p>
-                <strong id="featuredMatch">0%</strong>
-              </div>
-              <div class="metric-card">
-                <p>Engagement</p>
-                <strong id="featuredEngagement">0%</strong>
-              </div>
-              <div class="metric-card">
-                <p>Subscribers</p>
-                <strong id="featuredSubs">0</strong>
-              </div>
-              <div class="metric-card">
-                <p>Conversion</p>
-                <strong id="featuredConversion">Low</strong>
-              </div>
-            </div>
-          </div>
-
-          <div class="metric-bars">
-            <div class="metric-bar-row">
-              <div class="bar-label">Audience Fit</div>
-              <div class="bar-track"><div id="barMatch" class="bar-fill"></div></div>
-              <div id="barMatchValue" class="bar-value">0%</div>
-            </div>
-            <div class="metric-bar-row">
-              <div class="bar-label">Engagement</div>
-              <div class="bar-track"><div id="barEngagement" class="bar-fill"></div></div>
-              <div id="barEngagementValue" class="bar-value">0%</div>
-            </div>
-            <div class="metric-bar-row">
-              <div class="bar-label">Conversion</div>
-              <div class="bar-track"><div id="barConversion" class="bar-fill"></div></div>
-              <div id="barConversionValue" class="bar-value">Low</div>
+              <h3 id="topCreator">-</h3>
+              <p id="topScore" class="big-score">-</p>
+              <a id="topLink" href="#" target="_blank" rel="noopener noreferrer">Visit Channel</a>
             </div>
           </div>
         </article>
 
-        <article class="panel creator-list-panel">
-          <div class="list-head">
-            <h2>Matched Creators</h2>
-            <p>Hover any card to preview it on the left.</p>
+        <article class="panel">
+          <h2>Overall Score Chart</h2>
+          <div id="chart" class="chart"></div>
+        </article>
+
+        <article class="panel">
+          <h2>Ranked Results</h2>
+          <div class="table-wrap">
+            <table id="resultsTable">
+              <thead>
+                <tr>
+                  <th>Creator</th>
+                  <th>Overall</th>
+                  <th>Audience Match %</th>
+                  <th>Engagement %</th>
+                  <th>Conversion</th>
+                  <th>Subscribers</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
           </div>
-          <div id="creatorList" class="creator-list"></div>
         </article>
       </section>
     </main>

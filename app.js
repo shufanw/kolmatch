@@ -9,49 +9,13 @@ const els = {
   runBtn: document.getElementById("runBtn"),
   status: document.getElementById("status"),
   results: document.getElementById("results"),
-  creatorList: document.getElementById("creatorList"),
-  featuredRank: document.getElementById("featuredRank"),
-  featuredThumb: document.getElementById("featuredThumb"),
-  featuredName: document.getElementById("featuredName"),
-  featuredSummary: document.getElementById("featuredSummary"),
-  featuredLink: document.getElementById("featuredLink"),
-  featuredScoreRing: document.getElementById("featuredScoreRing"),
-  featuredScore: document.getElementById("featuredScore"),
-  featuredMatch: document.getElementById("featuredMatch"),
-  featuredEngagement: document.getElementById("featuredEngagement"),
-  featuredSubs: document.getElementById("featuredSubs"),
-  featuredConversion: document.getElementById("featuredConversion"),
-  barMatch: document.getElementById("barMatch"),
-  barEngagement: document.getElementById("barEngagement"),
-  barConversion: document.getElementById("barConversion"),
-  barMatchValue: document.getElementById("barMatchValue"),
-  barEngagementValue: document.getElementById("barEngagementValue"),
-  barConversionValue: document.getElementById("barConversionValue")
+  topCreator: document.getElementById("topCreator"),
+  topScore: document.getElementById("topScore"),
+  topThumb: document.getElementById("topThumb"),
+  topLink: document.getElementById("topLink"),
+  chart: document.getElementById("chart"),
+  tableBody: document.querySelector("#resultsTable tbody")
 };
-
-function hasDashboardDom() {
-  return Boolean(
-    els.results &&
-    els.creatorList &&
-    els.featuredRank &&
-    els.featuredThumb &&
-    els.featuredName &&
-    els.featuredSummary &&
-    els.featuredLink &&
-    els.featuredScoreRing &&
-    els.featuredScore &&
-    els.featuredMatch &&
-    els.featuredEngagement &&
-    els.featuredSubs &&
-    els.featuredConversion &&
-    els.barMatch &&
-    els.barEngagement &&
-    els.barConversion &&
-    els.barMatchValue &&
-    els.barEngagementValue &&
-    els.barConversionValue
-  );
-}
 
 function toInt(value, fallback = 0) {
   const n = Number.parseInt(value, 10);
@@ -186,7 +150,6 @@ function buildChannelRecords(searchJson, videosJson, channelsJson) {
 }
 
 function setStatus(message, kind = "") {
-  if (!els.status) return;
   els.status.className = `status ${kind}`.trim();
   els.status.textContent = message;
 }
@@ -195,115 +158,55 @@ function formatNumber(value) {
   return new Intl.NumberFormat().format(value);
 }
 
-function truncate(text, maxLen = 180) {
-  if (!text) return "No channel summary available.";
-  const cleaned = text.replace(/\s+/g, " ").trim();
-  if (cleaned.length <= maxLen) return cleaned;
-  return `${cleaned.slice(0, maxLen).trim()}...`;
-}
-
-function conversionNum(signal) {
-  if (signal === "High") return 90;
-  if (signal === "Medium") return 70;
-  return 40;
-}
-
-function conversionClass(signal) {
-  if (signal === "High") return "conversion-high";
-  if (signal === "Medium") return "conversion-medium";
-  return "conversion-low";
-}
-
-function updateFeatured(results, index) {
-  if (!hasDashboardDom()) return;
-  const row = results[index];
-  if (!row) return;
-
-  const score = Math.max(0, Math.min(row["Overall Score"], 100));
-  const match = Math.max(0, Math.min(row["Audience Match %"], 100));
-  const engagementPct = Math.max(0, Math.min(row["Engagement Rate %"], 100));
-  const conversionPct = conversionNum(row["Conversion Signal"]);
-
-  els.featuredRank.textContent = `#${index + 1}`;
-  els.featuredThumb.src = row.Thumbnail || "";
-  els.featuredThumb.style.display = row.Thumbnail ? "block" : "none";
-  els.featuredName.textContent = row.Creator;
-  els.featuredSummary.textContent = row.Description;
-  els.featuredLink.href = row["Channel URL"];
-
-  els.featuredScore.textContent = score;
-  els.featuredScoreRing.style.setProperty("--score", score);
-  els.featuredMatch.textContent = `${match}%`;
-  els.featuredEngagement.textContent = `${engagementPct}%`;
-  els.featuredSubs.textContent = formatNumber(row.Subscribers);
-  els.featuredConversion.textContent = row["Conversion Signal"];
-
-  els.barMatch.style.width = `${match}%`;
-  els.barEngagement.style.width = `${Math.min(engagementPct * 10, 100)}%`;
-  els.barConversion.style.width = `${conversionPct}%`;
-  els.barMatchValue.textContent = `${match}%`;
-  els.barEngagementValue.textContent = `${engagementPct}%`;
-  els.barConversionValue.textContent = row["Conversion Signal"];
-}
-
 function renderResults(results) {
-  if (!hasDashboardDom()) {
-    setStatus("UI mismatch detected. Refresh the page or redeploy all files (index.html, styles.css, app.js).", "error");
-    return;
-  }
-  let featuredIndex = 0;
+  const top = results[0];
+  els.topCreator.textContent = top.Creator;
+  els.topScore.textContent = `${top["Overall Score"]} / 100`;
+  els.topThumb.src = top.Thumbnail || "";
+  els.topThumb.style.display = top.Thumbnail ? "block" : "none";
+  els.topLink.href = top["Channel URL"];
 
-  const setActiveCard = (index) => {
-    const cards = els.creatorList.querySelectorAll(".creator-card");
-    cards.forEach((card, i) => {
-      card.classList.toggle("active", i === index);
-    });
-  };
+  els.chart.innerHTML = "";
+  results.slice(0, 10).forEach((row) => {
+    const barRow = document.createElement("div");
+    barRow.className = "bar-row";
 
-  const showFeatured = (index) => {
-    featuredIndex = index;
-    updateFeatured(results, index);
-    setActiveCard(index);
-  };
+    const name = document.createElement("div");
+    name.textContent = row.Creator;
 
-  els.creatorList.innerHTML = "";
+    const track = document.createElement("div");
+    track.className = "bar-track";
 
-  results.forEach((row, index) => {
-    const card = document.createElement("article");
-    card.className = "creator-card";
-    card.innerHTML = `
-      <img src="${row.Thumbnail || ""}" alt="${row.Creator} avatar" />
-      <div>
-        <h3>${row.Creator}</h3>
-        <p class="card-sub">${row["Audience Match %"]}% audience fit • ${row["Engagement Rate %"]}% engagement</p>
-        <span class="conversion-badge ${conversionClass(row["Conversion Signal"])}">${row["Conversion Signal"]} conversion</span>
-      </div>
-      <div class="card-score">
-        <strong>${row["Overall Score"]}</strong>
-        <span>overall</span>
-      </div>
-    `;
+    const fill = document.createElement("div");
+    fill.className = "bar-fill";
+    fill.style.width = `${Math.max(0, Math.min(row["Overall Score"], 100))}%`;
+    track.appendChild(fill);
 
-    card.addEventListener("mouseenter", () => {
-      showFeatured(index);
-    });
+    const score = document.createElement("div");
+    score.textContent = row["Overall Score"];
 
-    card.addEventListener("focus", () => {
-      showFeatured(index);
-    });
-
-    els.creatorList.appendChild(card);
+    barRow.append(name, track, score);
+    els.chart.appendChild(barRow);
   });
 
-  showFeatured(featuredIndex);
+  els.tableBody.innerHTML = "";
+  results.forEach((row) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><a href="${row["Channel URL"]}" target="_blank" rel="noopener noreferrer">${row.Creator}</a></td>
+      <td>${row["Overall Score"]}</td>
+      <td>${row["Audience Match %"]}</td>
+      <td>${row["Engagement Rate %"]}</td>
+      <td>${row["Conversion Signal"]}</td>
+      <td>${formatNumber(row.Subscribers)}</td>
+    `;
+    els.tableBody.appendChild(tr);
+  });
+
   els.results.classList.remove("hidden");
 }
 
 async function runAnalysis() {
-  if (!hasDashboardDom()) {
-    setStatus("Page assets are out of sync. Hard refresh and try again.", "error");
-    return;
-  }
   const apiKey = els.apiKey.value.trim();
   const targetAudience = els.targetAudience.value.trim();
   const keywordInput = els.keywords.value.trim();
@@ -377,11 +280,7 @@ async function runAnalysis() {
 
       const channelStats = channelInfo.statistics || {};
       const subscriberCount = toInt(channelStats.subscriberCount);
-      const thumbnail =
-        snippet.thumbnails?.high?.url ||
-        snippet.thumbnails?.medium?.url ||
-        snippet.thumbnails?.default?.url ||
-        "";
+      const thumbnail = snippet.thumbnails?.default?.url || "";
       const channelUrl = `https://www.youtube.com/channel/${record.channel_id}`;
 
       results.push({
@@ -392,8 +291,7 @@ async function runAnalysis() {
         "Conversion Signal": conversionSignal,
         Subscribers: subscriberCount,
         "Channel URL": channelUrl,
-        Thumbnail: thumbnail,
-        Description: truncate(channelDesc)
+        Thumbnail: thumbnail
       });
 
       const progress = Math.round(((idx + 1) / creatorRecords.length) * 100);
@@ -415,12 +313,8 @@ async function runAnalysis() {
   }
 }
 
-if (els.searchLimit && els.limitValue) {
-  els.searchLimit.addEventListener("input", () => {
-    els.limitValue.textContent = els.searchLimit.value;
-  });
-}
+els.searchLimit.addEventListener("input", () => {
+  els.limitValue.textContent = els.searchLimit.value;
+});
 
-if (els.runBtn) {
-  els.runBtn.addEventListener("click", runAnalysis);
-}
+els.runBtn.addEventListener("click", runAnalysis);
