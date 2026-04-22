@@ -14,7 +14,8 @@ const els = {
   topThumb: document.getElementById("topThumb"),
   topLink: document.getElementById("topLink"),
   chart: document.getElementById("chart"),
-  tableBody: document.querySelector("#resultsTable tbody")
+  tableBody: document.querySelector("#resultsTable tbody"),
+  accountCards: document.getElementById("accountCards")
 };
 
 function toInt(value, fallback = 0) {
@@ -158,6 +159,42 @@ function formatNumber(value) {
   return new Intl.NumberFormat().format(value);
 }
 
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("\"", "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function extractContactInfo(description, customUrl, channelUrl) {
+  const desc = description || "";
+  const emailMatch = desc.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  const urlMatch = desc.match(/https?:\/\/[^\s)]+/i);
+
+  if (emailMatch) {
+    const email = emailMatch[0];
+    return `<a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>`;
+  }
+
+  if (urlMatch) {
+    const url = urlMatch[0];
+    return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>`;
+  }
+
+  if (customUrl) {
+    const customLink = `https://www.youtube.com/${customUrl.replace(/^\/+/, "")}`;
+    return `<a href="${escapeHtml(customLink)}" target="_blank" rel="noopener noreferrer">@${escapeHtml(customUrl.replace(/^@/, ""))}</a>`;
+  }
+
+  if (channelUrl) {
+    return `<a href="${escapeHtml(channelUrl)}" target="_blank" rel="noopener noreferrer">YouTube channel</a>`;
+  }
+
+  return "Not included";
+}
+
 function renderResults(results) {
   const top = results[0];
   els.topCreator.textContent = top.Creator;
@@ -202,6 +239,26 @@ function renderResults(results) {
     `;
     els.tableBody.appendChild(tr);
   });
+
+  if (els.accountCards) {
+    els.accountCards.innerHTML = "";
+    results.forEach((row) => {
+      const card = document.createElement("article");
+      card.className = "account-card";
+      card.innerHTML = `
+        <div class="account-card-head">
+          <img src="${row.Thumbnail || ""}" alt="${escapeHtml(row.Creator)} portfolio image" />
+          <div>
+            <h3>${escapeHtml(row.Creator)}</h3>
+            <p class="account-meta">Subscribers: ${formatNumber(row.Subscribers)}</p>
+            <p class="account-meta">Location: ${escapeHtml(row.Location || "Not included")}</p>
+          </div>
+        </div>
+        <p class="account-contact">Contact: ${row.ContactInfo || "Not included"}</p>
+      `;
+      els.accountCards.appendChild(card);
+    });
+  }
 
   els.results.classList.remove("hidden");
 }
@@ -282,6 +339,8 @@ async function runAnalysis() {
       const subscriberCount = toInt(channelStats.subscriberCount);
       const thumbnail = snippet.thumbnails?.default?.url || "";
       const channelUrl = `https://www.youtube.com/channel/${record.channel_id}`;
+      const location = snippet.country || branding.channel?.country || "Not included";
+      const contactInfo = extractContactInfo(channelDesc, snippet.customUrl || "", channelUrl);
 
       results.push({
         Creator: record.channel_title || "Unknown",
@@ -291,7 +350,9 @@ async function runAnalysis() {
         "Conversion Signal": conversionSignal,
         Subscribers: subscriberCount,
         "Channel URL": channelUrl,
-        Thumbnail: thumbnail
+        Thumbnail: thumbnail,
+        Location: location,
+        ContactInfo: contactInfo
       });
 
       const progress = Math.round(((idx + 1) / creatorRecords.length) * 100);
