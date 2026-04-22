@@ -168,7 +168,18 @@ button:disabled {
 .results {
   margin-top: 1rem;
   display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
   gap: 1rem;
+  align-items: start;
+}
+
+.results-left {
+  display: grid;
+  gap: 1rem;
+}
+
+.results-right {
+  min-height: 100%;
 }
 
 .hidden {
@@ -250,6 +261,10 @@ th {
 
 @media (max-width: 760px) {
   .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .results {
     grid-template-columns: 1fr;
   }
 
