@@ -184,12 +184,10 @@ button:disabled {
 
 .account-cards-panel {
   grid-column: 1 / -1;
-}
-
-.cards-subtitle {
-  margin: 0.35rem 0 0.85rem;
-  color: var(--muted);
-  font-size: 0.86rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
 }
 
 .account-cards {
