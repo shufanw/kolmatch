@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube KOL Match Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">Marketing Intelligence Tool</p>
+        <h1>🎯 YouTube KOL Match Engine</h1>
+        <p>
+          Find creators for your go-to-market plan using audience match, engagement,
+          and conversion intent signals.
+        </p>
+      </header>
+
+      <section class="panel controls">
+        <h2>Run Analysis</h2>
+        <div class="grid">
+          <label>
+            YouTube API Key
+            <input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" />
+          </label>
+          <label>
+            Target Audience
+            <input id="targetAudience" type="text" value="AI developers" />
+          </label>
+          <label class="wide">
+            Keywords (comma-separated)
+            <input
+              id="keywords"
+              type="text"
+              value="LLM, AI agents, open-source AI"
+            />
+          </label>
+          <label>
+            Videos to Search: <span id="limitValue">12</span>
+            <input id="searchLimit" type="range" min="5" max="25" value="12" step="1" />
+          </label>
+        </div>
+        <button id="runBtn">Find Matched Creators</button>
+        <p class="hint">
+          Your API key is only used in your browser. This app has no backend server.
+        </p>
+        <div id="status" class="status" aria-live="polite"></div>
+      </section>
+
+      <section id="results" class="results hidden">
+        <article class="panel featured-panel">
+          <div class="featured-head">
+            <p class="eyebrow">Featured Creator</p>
+            <span id="featuredRank" class="rank-chip">#1</span>
+          </div>
+
+          <div class="featured-main">
+            <img id="featuredThumb" alt="Creator avatar" />
+            <div>
+              <h2 id="featuredName">-</h2>
+              <p id="featuredSummary" class="featured-summary">-</p>
+              <a id="featuredLink" href="#" target="_blank" rel="noopener noreferrer">Open YouTube Channel</a>
+            </div>
+          </div>
+
+          <div class="score-hero">
+            <div class="score-ring-wrap">
+              <div id="featuredScoreRing" class="score-ring"><span id="featuredScore">0</span></div>
+              <p>Overall Score</p>
+            </div>
+            <div class="metric-cards">
+              <div class="metric-card">
+                <p>Audience Match</p>
+                <strong id="featuredMatch">0%</strong>
+              </div>
+              <div class="metric-card">
+                <p>Engagement</p>
+                <strong id="featuredEngagement">0%</strong>
+              </div>
+              <div class="metric-card">
+                <p>Subscribers</p>
+                <strong id="featuredSubs">0</strong>
+              </div>
+              <div class="metric-card">
+                <p>Conversion</p>
+                <strong id="featuredConversion">Low</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-bars">
+            <div class="metric-bar-row">
+              <div class="bar-label">Audience Fit</div>
+              <div class="bar-track"><div id="barMatch" class="bar-fill"></div></div>
+              <div id="barMatchValue" class="bar-value">0%</div>
+            </div>
+            <div class="metric-bar-row">
+              <div class="bar-label">Engagement</div>
+              <div class="bar-track"><div id="barEngagement" class="bar-fill"></div></div>
+              <div id="barEngagementValue" class="bar-value">0%</div>
+            </div>
+            <div class="metric-bar-row">
+              <div class="bar-label">Conversion</div>
+              <div class="bar-track"><div id="barConversion" class="bar-fill"></div></div>
+              <div id="barConversionValue" class="bar-value">Low</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel creator-list-panel">
+          <div class="list-head">
+            <h2>Matched Creators</h2>
+            <p>Hover any card to preview it on the left.</p>
+          </div>
+          <div id="creatorList" class="creator-list"></div>
+        </article>
+      </section>
+    </main>
+
+    <script src="app.js" defer></script>
+  <script>document.addEventListener("DOMContentLoaded",()=>{const mock=[{Creator:"FutureHouse AI", "Overall Score":88.6, "Audience Match %":91.2, "Engagement Rate %":4.8, "Conversion Signal":"High", Subscribers:184000, "Channel URL":"https://www.youtube.com", Thumbnail:"https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg", Description:"Build-focused AI creator channel with practical workflows, tooling deep dives, and GTM-friendly content."},{Creator:"AgentOps Weekly", "Overall Score":81.4, "Audience Match %":85.9, "Engagement Rate %":3.9, "Conversion Signal":"Medium", Subscribers:97300, "Channel URL":"https://www.youtube.com", Thumbnail:"https://i.ytimg.com/vi/3JZ_D3ELwOQ/hqdefault.jpg", Description:"Covers autonomous agents, evaluation stacks, and implementation breakdowns for startup teams."},{Creator:"Open Models Lab", "Overall Score":77.2, "Audience Match %":80.4, "Engagement Rate %":3.1, "Conversion Signal":"Medium", Subscribers:64200, "Channel URL":"https://www.youtube.com", Thumbnail:"https://i.ytimg.com/vi/L_jWHffIx5E/hqdefault.jpg", Description:"Open-source AI tutorials and model experiments for technical builders."},{Creator:"Infra for LLMs", "Overall Score":72.9, "Audience Match %":74.8, "Engagement Rate %":2.6, "Conversion Signal":"Low", Subscribers:43100, "Channel URL":"https://www.youtube.com", Thumbnail:"https://i.ytimg.com/vi/fJ9rUzIMcZQ/hqdefault.jpg", Description:"Infrastructure and deployment topics for production AI teams."},{Creator:"Applied Prompting", "Overall Score":69.5, "Audience Match %":70.2, "Engagement Rate %":2.2, "Conversion Signal":"Low", Subscribers:28800, "Channel URL":"https://www.youtube.com", Thumbnail:"https://i.ytimg.com/vi/CevxZvSJLk8/hqdefault.jpg", Description:"Prompt engineering and practical AI usage patterns for growth teams."}];if(typeof renderResults==="function"){renderResults(mock);setStatus("Preview mode: sample creators loaded.","success");}});</script></body>
+</html>
