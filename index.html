@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube KOL Match Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">Marketing Intelligence Tool</p>
+        <h1>🎯 YouTube KOL Match Engine</h1>
+        <p>
+          Find creators for your go-to-market plan using audience match, engagement,
+          and conversion intent signals.
+        </p>
+      </header>
+
+      <section class="panel controls">
+        <h2>Run Analysis</h2>
+        <div class="grid">
+          <label>
+            YouTube API Key
+            <input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" />
+          </label>
+          <label>
+            Target Audience
+            <input id="targetAudience" type="text" value="AI developers" />
+          </label>
+          <label class="wide">
+            Keywords (comma-separated)
+            <input
+              id="keywords"
+              type="text"
+              value="LLM, AI agents, open-source AI"
+            />
+          </label>
+          <label>
+            Videos to Search: <span id="limitValue">12</span>
+            <input id="searchLimit" type="range" min="5" max="25" value="12" step="1" />
+          </label>
+        </div>
+        <button id="runBtn">Find Matched Creators</button>
+        <p class="hint">
+          Your API key is only used in your browser. This app has no backend server.
+        </p>
+        <div id="status" class="status" aria-live="polite"></div>
+      </section>
+
+      <section id="results" class="results hidden">
+        <article class="panel top-match">
+          <h2>Top Match</h2>
+          <div class="top-match-grid">
+            <img id="topThumb" alt="Top creator thumbnail" />
+            <div>
+              <h3 id="topCreator">-</h3>
+              <p id="topScore" class="big-score">-</p>
+              <a id="topLink" href="#" target="_blank" rel="noopener noreferrer">Visit Channel</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>Overall Score Chart</h2>
+          <div id="chart" class="chart"></div>
+        </article>
+
+        <article class="panel">
+          <h2>Ranked Results</h2>
+          <div class="table-wrap">
+            <table id="resultsTable">
+              <thead>
+                <tr>
+                  <th>Creator</th>
+                  <th>Overall</th>
+                  <th>Audience Match %</th>
+                  <th>Engagement %</th>
+                  <th>Conversion</th>
+                  <th>Subscribers</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
