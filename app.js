@@ -29,6 +29,30 @@ const els = {
   barConversionValue: document.getElementById("barConversionValue")
 };
 
+function hasDashboardDom() {
+  return Boolean(
+    els.results &&
+    els.creatorList &&
+    els.featuredRank &&
+    els.featuredThumb &&
+    els.featuredName &&
+    els.featuredSummary &&
+    els.featuredLink &&
+    els.featuredScoreRing &&
+    els.featuredScore &&
+    els.featuredMatch &&
+    els.featuredEngagement &&
+    els.featuredSubs &&
+    els.featuredConversion &&
+    els.barMatch &&
+    els.barEngagement &&
+    els.barConversion &&
+    els.barMatchValue &&
+    els.barEngagementValue &&
+    els.barConversionValue
+  );
+}
+
 function toInt(value, fallback = 0) {
   const n = Number.parseInt(value, 10);
   return Number.isFinite(n) ? n : fallback;
@@ -162,6 +186,7 @@ function buildChannelRecords(searchJson, videosJson, channelsJson) {
 }
 
 function setStatus(message, kind = "") {
+  if (!els.status) return;
   els.status.className = `status ${kind}`.trim();
   els.status.textContent = message;
 }
@@ -190,6 +215,7 @@ function conversionClass(signal) {
 }
 
 function updateFeatured(results, index) {
+  if (!hasDashboardDom()) return;
   const row = results[index];
   if (!row) return;
 
@@ -221,6 +247,10 @@ function updateFeatured(results, index) {
 }
 
 function renderResults(results) {
+  if (!hasDashboardDom()) {
+    setStatus("UI mismatch detected. Refresh the page or redeploy all files (index.html, styles.css, app.js).", "error");
+    return;
+  }
   let featuredIndex = 0;
 
   const setActiveCard = (index) => {
@@ -270,6 +300,10 @@ function renderResults(results) {
 }
 
 async function runAnalysis() {
+  if (!hasDashboardDom()) {
+    setStatus("Page assets are out of sync. Hard refresh and try again.", "error");
+    return;
+  }
   const apiKey = els.apiKey.value.trim();
   const targetAudience = els.targetAudience.value.trim();
   const keywordInput = els.keywords.value.trim();
@@ -381,8 +415,12 @@ async function runAnalysis() {
   }
 }
 
-els.searchLimit.addEventListener("input", () => {
-  els.limitValue.textContent = els.searchLimit.value;
-});
+if (els.searchLimit && els.limitValue) {
+  els.searchLimit.addEventListener("input", () => {
+    els.limitValue.textContent = els.searchLimit.value;
+  });
+}
 
-els.runBtn.addEventListener("click", runAnalysis);
+if (els.runBtn) {
+  els.runBtn.addEventListener("click", runAnalysis);
+}
